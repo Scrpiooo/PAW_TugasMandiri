@@ -52,6 +52,20 @@ def detail_matkul(kode: str):
 def halo(nama: str):
     return {"pesan": f"Halo, {nama}!"}
 
+@app.post("/matkul", response_model=MatkulOut, status_code=201)
+def tambah_matkul(m: MatkulIn):
+    for matkul in DATA:
+        if matkul["kode"] == m.kode:
+            raise HTTPException(
+                status_code=409,
+                detail="Kode mata kuliah sudah terdaftar"
+            )
+
+    baru = {"id": len(DATA) + 1, **m.model_dump()}
+    DATA.append(baru)
+
+    return baru
+
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
